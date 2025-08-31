@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Caption Extractor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 min-h-screen py-4 sm:py-8 transition-colors duration-200">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-8 mb-6 sm:mb-8 transition-colors duration-200">
+            <!-- Header with Logo and Theme Toggle -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+                <div class="flex items-center gap-3 mb-4 sm:mb-0">
+                    <!-- Cool SVG Logo -->
+                    <div class="flex-shrink-0">
+                        <svg width="53" height="32" viewBox="0 0 53 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g filter="url(#filter0_d_1_3)">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M4 0C1.79086 0 0 1.79086 0 4V26C0 28.2091 1.79086 30 4 30H46C48.2091 30 50 28.2091 50 26V4C50 1.79086 48.2091 0 46 0H4ZM20.8578 22.3084L33.5201 15.3801L21.1889 7.87839L20.8578 22.3084Z" fill="#F31919"/>
+                            </g>
+                            <defs>
+                                <filter id="filter0_d_1_3" x="0" y="0" width="53" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                                    <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+                                    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+                                    <feOffset dx="3" dy="2"/>
+                                    <feComposite in2="hardAlpha" operator="out"/>
+                                    <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.35 0"/>
+                                    <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_3"/>
+                                    <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_3" result="shape"/>
+                                </filter>
+                            </defs>
+                        </svg>
+
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white transition-colors duration-200">
+                            YouTube Caption Extractor
+                        </h1>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                            Extract and navigate video captions with ease
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle Button -->
+                <button
+                    id="themeToggle"
+                    class="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-200 self-start sm:self-auto"
+                    aria-label="Toggle dark mode"
+                >
+                    <svg id="sunIcon" class="w-4 h-4 transition-transform duration-200" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 hidden transition-transform duration-200" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                    <span class="text-sm font-medium">Theme</span>
+                </button>
+            </div>
+
+            <form id="videoForm" class="mb-6">
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4">
+                    <input
+                        type="text"
+                        id="videoInput"
+                        placeholder="Enter YouTube video URL or ID (e.g., T7M3PpjBZzw)"
+                        class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
+                        required
+                    >
+                    <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto">
+                        <select id="langSelect" class="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200 w-full sm:w-auto min-w-[120px]">
+                            <option value="en">English</option>
+                            <option value="ru">Russian</option>
+                            <option value="es">Spanish</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="kn">Kannada</option>
+                        </select>
+                        <button
+                            type="submit"
+                            class="px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap"
+                        >
+                            Extract Captions
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="loading" class="hidden text-center py-8">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                <p class="mt-2 text-gray-600 dark:text-gray-400">Loading captions...</p>
+            </div>
+
+            <div id="error" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg mb-4 transition-colors duration-200"></div>
+            <div id="fallbackNotification" class="hidden bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400 px-4 py-3 rounded-lg mb-4 transition-colors duration-200"></div>
+        </div>
+
+        <div id="results" class="hidden">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 lg:gap-8">
+                <!-- Video Player Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-6 transition-colors duration-200">
+                    <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-white">Video Player</h2>
+                    <div id="videoPlayer" class="aspect-video bg-black rounded-lg overflow-hidden shadow-inner"></div>
+                    <div id="videoInfo" class="mt-4">
+                        <h3 id="videoTitle" class="text-lg font-medium text-gray-800 dark:text-white mb-2"></h3>
+                        <div id="videoDescription" class="text-sm text-gray-600 dark:text-gray-400 max-h-32 overflow-y-auto pr-2 leading-relaxed whitespace-pre-wrap"></div>
+                    </div>
+                </div>
+
+                <!-- Captions Section -->
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-6 transition-colors duration-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Captions</h2>
+                        <div class="flex items-center gap-4">
+                            <div class="text-sm text-gray-500 dark:text-gray-400" id="captionCount"></div>
+                            <div class="flex gap-2">
+                                <button id="copyTextBtn" class="hidden px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                                    Copy Text
+                                </button>
+                                <button id="exportPdfBtn" class="hidden px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors duration-200">
+                                    Export PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="flex border-b border-gray-200 dark:border-gray-600 mb-4">
+                        <button id="timestampTab" class="px-4 py-2 text-sm font-medium border-b-2 border-primary-500 text-primary-600 dark:text-primary-400">
+                            With Timestamps
+                        </button>
+                        <button id="plainTextTab" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
+                            Plain Text
+                        </button>
+                    </div>
+                    
+                    <!-- Timestamped Captions -->
+                    <div id="timestampContent" class="max-h-96 overflow-y-auto space-y-2 pr-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+                        <div id="captionsList"></div>
+                    </div>
+                    
+                    <!-- Plain Text Captions -->
+                    <div id="plainTextContent" class="hidden max-h-96 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+                        <div id="plainTextCaptions" class="text-gray-800 dark:text-gray-200 text-sm leading-relaxed whitespace-pre-wrap p-4 bg-gray-50 dark:bg-gray-700 rounded-lg"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      let currentVideoId = null;
+      let youtubePlayer = null;
+      let currentSubtitles = [];
+      let currentVideoTitle = '';
+
+      // Dark theme functionality
+      function initTheme() {
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        const html = document.documentElement;
+
+        // Check for saved theme preference or default to light
+        const savedTheme = localStorage.getItem('theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+          html.classList.add('dark');
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+        } else {
+          html.classList.remove('dark');
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+        }
+
+        themeToggle.addEventListener('click', () => {
+          if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            sunIcon.classList.remove('hidden');
+            moonIcon.classList.add('hidden');
+            localStorage.setItem('theme', 'light');
+          } else {
+            html.classList.add('dark');
+            sunIcon.classList.add('hidden');
+            moonIcon.classList.remove('hidden');
+            localStorage.setItem('theme', 'dark');
+          }
+        });
+      }
+
+      // Initialize theme and tab switching on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        initTheme();
+        initTabSwitching();
+        
+        // Add event listeners
+        document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+        document.getElementById('copyTextBtn').addEventListener('click', copyTextToClipboard);
+      });
+
+      // Load YouTube IFrame API
+      function loadYouTubeAPI() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+
+        return new Promise((resolve) => {
+          if (window.YT && window.YT.Player) {
+            resolve();
+            return;
+          }
+
+          // Set up the callback
+          window.onYouTubeIframeAPIReady = () => {
+            console.log('YouTube IFrame API loaded');
+            resolve();
+          };
+
+          // Check if script already exists
+          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.onload = () => console.log('YouTube API script loaded');
+            script.onerror = () => console.error('Failed to load YouTube API script');
+            document.head.appendChild(script);
+          }
+        });
+      }
+
+      function extractVideoId(input) {
+        const youtubeRegex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+        const match = input.match(youtubeRegex);
+
+        if (match && match[1]) {
+          return match[1];
+        }
+
+        if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) {
+          return input.trim();
+        }
+
+        throw new Error('Invalid YouTube URL or video ID');
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      }
+
+      async function createYouTubePlayer(videoId) {
+        try {
+          await loadYouTubeAPI();
+
+          const playerDiv = document.getElementById('videoPlayer');
+          playerDiv.innerHTML = '<div id="youtube-player"></div>';
+
+          return new Promise((resolve, reject) => {
+            youtubePlayer = new YT.Player('youtube-player', {
+              height: '100%',
+              width: '100%',
+              videoId: videoId,
+              playerVars: {
+                enablejsapi: 1,
+                origin: window.location.origin
+              },
+              events: {
+                onReady: function(event) {
+                  console.log('YouTube player ready');
+                  // Make player available globally for tests
+                  window.youtubePlayer = youtubePlayer;
+                  resolve(youtubePlayer);
+                },
+                onError: function(event) {
+                  console.error('YouTube player error:', event.data);
+                  reject(new Error(`YouTube player error: ${event.data}`));
+                }
+              }
+            });
+          });
+        } catch (error) {
+          console.error('Error creating YouTube player:', error);
+          throw error;
+        }
+      }
+
+      function seekToTime(startTime) {
+        if (!youtubePlayer || !youtubePlayer.seekTo) {
+          console.warn('YouTube player not ready yet');
+          return;
+        }
+
+        const seconds = parseFloat(startTime);
+        youtubePlayer.seekTo(seconds, true);
+        youtubePlayer.playVideo();
+      }
+
+      function displayCaptions(subtitles) {
+        const captionsList = document.getElementById('captionsList');
+        const captionCount = document.getElementById('captionCount');
+        const exportBtn = document.getElementById('exportPdfBtn');
+        const copyBtn = document.getElementById('copyTextBtn');
+        captionsList.innerHTML = '';
+
+        // Store subtitles for PDF export and copy
+        currentSubtitles = subtitles;
+
+        // Update caption count
+        captionCount.textContent = `${subtitles.length} captions`;
+
+        // Show export and copy buttons
+        exportBtn.classList.remove('hidden');
+        copyBtn.classList.remove('hidden');
+
+        // Display plain text captions
+        displayPlainTextCaptions(subtitles);
+
+        subtitles.forEach((subtitle, index) => {
+          const captionElement = document.createElement('div');
+          captionElement.className = 'caption-item p-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-all duration-200 hover:shadow-md';
+
+          const startTime = parseFloat(subtitle.start);
+          const formattedTime = formatTime(startTime);
+
+          captionElement.innerHTML = `
+            <div class="flex items-start gap-3">
+                <span class="text-primary-600 dark:text-primary-400 font-mono text-sm font-medium min-w-[50px] flex-shrink-0">${formattedTime}</span>
+                <p class="text-gray-800 dark:text-gray-200 text-sm leading-relaxed flex-1">${subtitle.text}</p>
+            </div>
+        `;
+
+          captionElement.addEventListener('click', () => {
+            seekToTime(subtitle.start);
+
+            // Highlight clicked caption
+            document.querySelectorAll('.caption-item').forEach(item => {
+              item.classList.remove('bg-primary-100', 'dark:bg-primary-900/30', 'border-primary-300', 'dark:border-primary-600', 'ring-2', 'ring-primary-500/20');
+              item.classList.add('border-gray-200', 'dark:border-gray-600');
+            });
+            captionElement.classList.add('bg-primary-100', 'dark:bg-primary-900/30', 'border-primary-300', 'dark:border-primary-600', 'ring-2', 'ring-primary-500/20');
+            captionElement.classList.remove('border-gray-200', 'dark:border-gray-600');
+
+            // Smooth scroll to clicked caption
+            captionElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest'
+            });
+          });
+
+          captionsList.appendChild(captionElement);
+        });
+      }
+
+      function displayVideoInfo(title, description) {
+        document.getElementById('videoTitle').textContent = title;
+        currentVideoTitle = title; // Store for PDF export
+
+        // Format description with proper line breaks and clean up
+        const descriptionElement = document.getElementById('videoDescription');
+        const formattedDescription = description
+          .replace(/\\n/g, '\n')  // Replace literal \n with actual newlines
+          .split('\n')            // Split into lines
+          .map(line => line.trim()) // Trim whitespace from each line
+          .join('\n')             // Join back with newlines
+          .trim();                // Remove leading/trailing whitespace
+
+        descriptionElement.textContent = formattedDescription;
+      }
+
+      // Tab switching functionality
+      function initTabSwitching() {
+        const timestampTab = document.getElementById('timestampTab');
+        const plainTextTab = document.getElementById('plainTextTab');
+        const timestampContent = document.getElementById('timestampContent');
+        const plainTextContent = document.getElementById('plainTextContent');
+
+        timestampTab.addEventListener('click', () => {
+          // Update tab styles
+          timestampTab.className = 'px-4 py-2 text-sm font-medium border-b-2 border-primary-500 text-primary-600 dark:text-primary-400';
+          plainTextTab.className = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300';
+          
+          // Update content visibility
+          timestampContent.classList.remove('hidden');
+          plainTextContent.classList.add('hidden');
+        });
+
+        plainTextTab.addEventListener('click', () => {
+          // Update tab styles
+          plainTextTab.className = 'px-4 py-2 text-sm font-medium border-b-2 border-primary-500 text-primary-600 dark:text-primary-400';
+          timestampTab.className = 'px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300';
+          
+          // Update content visibility
+          plainTextContent.classList.remove('hidden');
+          timestampContent.classList.add('hidden');
+        });
+      }
+
+      // Generate plain text captions
+      function generatePlainText(subtitles) {
+        return subtitles.map(subtitle => subtitle.text).join(' ');
+      }
+
+      // Generate formatted text for PDF with proper paragraphs
+      function generateFormattedText(subtitles) {
+        if (!subtitles || subtitles.length === 0) return '';
+        
+        let formattedText = '';
+        let currentParagraph = '';
+        let sentenceCount = 0;
+        
+        subtitles.forEach((subtitle, index) => {
+          const text = subtitle.text.trim();
+          currentParagraph += text + ' ';
+          
+          // Count sentences (look for sentence ending punctuation)
+          const sentenceEnders = text.match(/[.!?]+/g);
+          if (sentenceEnders) {
+            sentenceCount += sentenceEnders.length;
+          }
+          
+          // Create paragraph breaks every 3-4 sentences or after significant pauses
+          const isLongPause = index < subtitles.length - 1 && 
+            (parseFloat(subtitles[index + 1].start) - (parseFloat(subtitle.start) + parseFloat(subtitle.dur))) > 2;
+          
+          if (sentenceCount >= 3 || isLongPause || index === subtitles.length - 1) {
+            formattedText += currentParagraph.trim() + '\n\n';
+            currentParagraph = '';
+            sentenceCount = 0;
+          }
+        });
+        
+        return formattedText.trim();
+      }
+
+      // Display plain text captions
+      function displayPlainTextCaptions(subtitles) {
+        const plainTextDiv = document.getElementById('plainTextCaptions');
+        const formattedText = generateFormattedText(subtitles);
+        plainTextDiv.textContent = formattedText;
+      }
+
+      // Check if text contains Unicode characters (like Kannada)
+      function containsUnicode(text) {
+        return /[^\x00-\x7F]/.test(text);
+      }
+
+      // PDF Export functionality with smart approach
+      async function exportToPDF() {
+        if (!currentSubtitles || currentSubtitles.length === 0) {
+          alert('No captions available to export');
+          return;
+        }
+
+        try {
+          const formattedText = generateFormattedText(currentSubtitles);
+          const title = currentVideoTitle || 'YouTube Video Captions';
+          
+          // Check if we have Unicode characters
+          const hasUnicode = containsUnicode(formattedText) || containsUnicode(title);
+          
+          if (hasUnicode) {
+            // For Unicode text, use compressed image approach
+            await exportUnicodePDF(title, formattedText);
+          } else {
+            // For English text, use direct text approach for much smaller file size
+            exportTextOnlyPDF(title, formattedText);
+          }
+          
+        } catch (error) {
+          console.error('Error generating PDF:', error);
+          alert('Failed to generate PDF. Please try again.');
+        }
+      }
+
+      // Export text-only PDF for English (very small file size)
+      function exportTextOnlyPDF(title, formattedText) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4',
+          compress: true
+        });
+
+        // PDF dimensions
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const margin = 20;
+        const maxWidth = pageWidth - (margin * 2);
+        const maxHeight = pageHeight - (margin * 2);
+
+        pdf.setFont('helvetica');
+        
+        // Add title
+        pdf.setFontSize(18);
+        pdf.setTextColor(40, 40, 40);
+        const titleLines = pdf.splitTextToSize(title, maxWidth);
+        let currentY = margin + 15;
+        
+        titleLines.forEach((line) => {
+          pdf.text(line, margin, currentY);
+          currentY += 8;
+        });
+
+        // Add date
+        pdf.setFontSize(10);
+        pdf.setTextColor(100, 100, 100);
+        currentY += 8;
+        pdf.text(`Exported on: ${new Date().toLocaleString()}`, margin, currentY);
+
+        // Add separator line
+        currentY += 12;
+        pdf.setLineWidth(0.5);
+        pdf.setDrawColor(200, 200, 200);
+        pdf.line(margin, currentY, pageWidth - margin, currentY);
+
+        // Add content
+        const paragraphs = formattedText.split('\n\n').filter(p => p.trim());
+        pdf.setFontSize(11);
+        pdf.setTextColor(60, 60, 60);
+        currentY += 15;
+
+        paragraphs.forEach((paragraph) => {
+          if (paragraph.trim()) {
+            const estimatedHeight = (paragraph.length / 80) * 6;
+            if (currentY + estimatedHeight > maxHeight + margin) {
+              pdf.addPage();
+              currentY = margin + 15;
+            }
+
+            const lines = pdf.splitTextToSize(paragraph.trim(), maxWidth);
+            
+            lines.forEach((line) => {
+              if (currentY > maxHeight + margin) {
+                pdf.addPage();
+                currentY = margin + 15;
+              }
+              
+              pdf.text(line, margin, currentY);
+              currentY += 6;
+            });
+
+            currentY += 10; // Space between paragraphs
+          }
+        });
+
+        savePDF(pdf);
+      }
+
+      // Export Unicode PDF with optimized compression
+      async function exportUnicodePDF(title, formattedText) {
+        try {
+          // Create a temporary container for rendering
+          const tempContainer = document.createElement('div');
+          tempContainer.style.position = 'fixed';
+          tempContainer.style.top = '0';
+          tempContainer.style.left = '-9999px';
+          tempContainer.style.width = '600px'; // Reduced from 800px
+          tempContainer.style.background = 'white';
+          tempContainer.style.padding = '30px'; // Reduced padding
+          tempContainer.style.fontFamily = '"Noto Sans Kannada", "Noto Sans", Arial, sans-serif';
+          tempContainer.style.color = '#333';
+          tempContainer.style.lineHeight = '1.6';
+
+          // Get formatted content
+          const title = currentVideoTitle || 'YouTube Video Captions';
+          const date = new Date().toLocaleString();
+          const formattedText = generateFormattedText(currentSubtitles);
+
+          // Create HTML content with proper formatting
+          const paragraphs = formattedText.split('\n\n').filter(p => p.trim());
+          const paragraphsHTML = paragraphs.map(paragraph => 
+            `<p style="margin-bottom: 20px; text-align: justify; word-wrap: break-word;">${paragraph.trim()}</p>`
+          ).join('');
+
+          tempContainer.innerHTML = `
+            <div style="border-bottom: 2px solid #ddd; padding-bottom: 20px; margin-bottom: 30px;">
+              <h1 style="font-size: 28px; font-weight: bold; margin-bottom: 10px; color: #222;">${title}</h1>
+              <p style="font-size: 14px; color: #666; margin: 0;">Exported on: ${date}</p>
+            </div>
+            <div style="font-size: 16px; line-height: 1.8;">
+              ${paragraphsHTML}
+            </div>
+          `;
+
+          // Add to document
+          document.body.appendChild(tempContainer);
+
+          // Wait for fonts to load properly
+          await new Promise(resolve => setTimeout(resolve, 1000));
+
+          // Capture with html2canvas - optimized for smaller file size
+          const canvas = await html2canvas(tempContainer, {
+            scale: 1.2, // Reduced from 2 to 1.2 for smaller file size but still good quality
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            width: 600, // Match container width
+            height: tempContainer.scrollHeight,
+            scrollX: 0,
+            scrollY: 0,
+            logging: false,
+            removeContainer: false
+          });
+
+          // Remove temporary container
+          document.body.removeChild(tempContainer);
+
+          // Create PDF with compression
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4',
+            compress: true // Enable compression
+          });
+
+          // Convert to JPEG with compression instead of PNG for smaller file size
+          const imgData = canvas.toDataURL('image/jpeg', 0.8); // 80% quality - good balance
+          const pdfWidth = 210;
+          const pdfHeight = 297;
+          const imgWidth = pdfWidth;
+          const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          // Add first page with compression
+          pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+          heightLeft -= pdfHeight;
+
+          // Add additional pages if needed
+          while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+            heightLeft -= pdfHeight;
+          }
+
+          savePDF(pdf);
+
+        } catch (error) {
+          console.error('Error generating PDF:', error);
+          alert('Failed to generate PDF. Please try again.');
+        }
+      }
+
+      // Save PDF with clean filename
+      function savePDF(pdf) {
+        const cleanTitle = currentVideoTitle 
+          ? currentVideoTitle
+              .replace(/[^\w\s-]/g, '')
+              .replace(/\s+/g, '_')
+              .replace(/_+/g, '_')
+              .replace(/^_|_$/g, '')
+              .toLowerCase()
+              .substring(0, 50)
+          : 'youtube_captions';
+
+        const filename = `${cleanTitle}_captions.pdf`;
+        pdf.save(filename);
+      }
+
+      // Copy text to clipboard functionality
+      async function copyTextToClipboard() {
+        if (!currentSubtitles || currentSubtitles.length === 0) {
+          alert('No captions available to copy');
+          return;
+        }
+
+        try {
+          // Get formatted text (same as used in plain text display)
+          const formattedText = generateFormattedText(currentSubtitles);
+          
+          // Use the modern Clipboard API
+          await navigator.clipboard.writeText(formattedText);
+          
+          // Show success notification
+          showCopySuccessNotification();
+          
+        } catch (error) {
+          // Fallback for older browsers
+          try {
+            const textArea = document.createElement('textarea');
+            textArea.value = generateFormattedText(currentSubtitles);
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            showCopySuccessNotification();
+          } catch (fallbackError) {
+            console.error('Copy failed:', error, fallbackError);
+            alert('Failed to copy text to clipboard. Please try again.');
+          }
+        }
+      }
+
+      // Show copy success notification
+      function showCopySuccessNotification() {
+        const copyBtn = document.getElementById('copyTextBtn');
+        const originalText = copyBtn.textContent;
+        
+        // Change button text temporarily
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        copyBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+        
+        // Reset after 2 seconds
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+          copyBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          copyBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        }, 2000);
+      }
+
+      function showLoading() {
+        document.getElementById('loading').classList.remove('hidden');
+        document.getElementById('error').classList.add('hidden');
+        document.getElementById('fallbackNotification').classList.add('hidden');
+        document.getElementById('results').classList.add('hidden');
+        
+        // Hide action buttons
+        document.getElementById('exportPdfBtn').classList.add('hidden');
+        document.getElementById('copyTextBtn').classList.add('hidden');
+      }
+
+      function hideLoading() {
+        document.getElementById('loading').classList.add('hidden');
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById('error');
+        errorDiv.textContent = message;
+        errorDiv.classList.remove('hidden');
+        hideLoading();
+      }
+
+      function showFallbackNotification(message) {
+        const notificationDiv = document.getElementById('fallbackNotification');
+        notificationDiv.textContent = message;
+        notificationDiv.classList.remove('hidden');
+        
+        // Auto-hide the notification after 5 seconds
+        setTimeout(() => {
+          notificationDiv.classList.add('hidden');
+        }, 5000);
+      }
+
+      function showResults() {
+        document.getElementById('results').classList.remove('hidden');
+        hideLoading();
+      }
+
+      document.getElementById('videoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const videoInput = document.getElementById('videoInput').value.trim();
+        const lang = document.getElementById('langSelect').value;
+
+        if (!videoInput) {
+          showError('Please enter a YouTube URL or video ID');
+          return;
+        }
+
+        try {
+          showLoading();
+
+          // Extract video ID for the player
+          currentVideoId = extractVideoId(videoInput);
+
+          const response = await fetch('/api/captions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ videoInput, lang }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || 'Failed to fetch captions');
+          }
+
+          if (result.success) {
+            const { title, description, subtitles } = result.data;
+
+            // Check if fallback was used and show notification
+            if (result.fallbackUsed) {
+              const langNames = {
+                'kn': 'Kannada',
+                'ru': 'Russian', 
+                'es': 'Spanish',
+                'fr': 'French',
+                'de': 'German'
+              };
+              const originalLangName = langNames[result.originalLang] || result.originalLang;
+              const fallbackMessage = `${originalLangName} captions not available. Showing English captions instead.`;
+              showFallbackNotification(fallbackMessage);
+            }
+
+            // Create YouTube player
+            await createYouTubePlayer(currentVideoId);
+
+            // Display video info
+            displayVideoInfo(title, description);
+
+            // Display captions
+            displayCaptions(subtitles);
+
+            showResults();
+          } else {
+            throw new Error('Failed to extract captions');
+          }
+
+        } catch (error) {
+          console.error('Error:', error);
+          showError(error.message || 'An error occurred while fetching captions');
+        }
+      });
+    </script>
+</body>
+</html>
